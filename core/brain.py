@@ -6,11 +6,11 @@ from engines.squad.squad_engine import SquadEngine
 from engines.form.form_engine import FormEngine
 from engines.style.style_engine import StyleEngine
 from engines.matchup.matchup_engine import MatchupEngine
+from engines.simulator.simulator_engine import SimulatorEngine
 from engines.offensive.offensive_engine import OffensiveEngine
-from engines.math.probability_engine import ProbabilityEngine
 from engines.predictions.prediction_engine import PredictionEngine
 from engines.confidence.confidence_engine import ConfidenceEngine
-from engines.learning.learning_engine import LearningEngine
+from engines.output.output_engine import OutputEngine
 
 
 class FootballBrain:
@@ -23,11 +23,11 @@ class FootballBrain:
         self.form = FormEngine()
         self.style = StyleEngine()
         self.matchup = MatchupEngine()
+        self.simulator = SimulatorEngine()
         self.offensive = OffensiveEngine()
-        self.probability = ProbabilityEngine()
         self.prediction = PredictionEngine()
         self.confidence = ConfidenceEngine()
-        self.learning = LearningEngine()
+        self.output = OutputEngine()
 
     def analyze(
         self,
@@ -58,6 +58,14 @@ class FootballBrain:
             style,
         )
 
+        simulation = self.simulator.simulate(
+            context,
+            squad,
+            form,
+            style,
+            matchup,
+        )
+
         offensive = self.offensive.analyze(
             context,
             squad,
@@ -66,12 +74,13 @@ class FootballBrain:
             matchup,
         )
 
-        probabilities = self.probability.calculate(
-            offensive,
-        )
-
-        predictions = self.prediction.predict(
-            probabilities,
+        prediction = self.prediction.predict(
+            offensive["home_xg"],
+            offensive["away_xg"],
+            context,
+            style,
+            matchup,
+            form,
         )
 
         confidence = self.confidence.evaluate(
@@ -81,18 +90,26 @@ class FootballBrain:
             style,
             matchup,
             offensive,
-            probabilities,
-            predictions,
+            prediction,
+            prediction,
         )
 
-        return {
-            "context": context,
-            "squad": squad,
-            "form": form,
-            "style": style,
-            "matchup": matchup,
-            "offensive": offensive,
-            "probabilities": probabilities,
-            "predictions": predictions,
-            "confidence": confidence,
-        }
+        return self.output.generate(
+            {
+                "match": {
+                    "league": league,
+                    "season": season,
+                    "home": home_team,
+                    "away": away_team,
+                },
+                "context": context,
+                "squad": squad,
+                "form": form,
+                "style": style,
+                "matchup": matchup,
+                "simulation": simulation,
+                "offensive": offensive,
+                "prediction": prediction,
+                "confidence": confidence,
+            }
+        )

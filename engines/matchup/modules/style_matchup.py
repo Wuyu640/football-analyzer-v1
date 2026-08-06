@@ -1,5 +1,23 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+
+@dataclass
+class MatchupResult:
+
+    home_advantage: float = 0.0
+    away_advantage: float = 0.0
+
+    possession_home: float = 50.0
+    possession_away: float = 50.0
+
+    tempo: float = 0.0
+
+    open_game_probability: float = 0.0
+
+    notes: list[str] = None
+
 
 class StyleMatchupModule:
 
@@ -9,12 +27,6 @@ class StyleMatchupModule:
         squad,
         form,
         style,
-    ) -> dict:
+    ) -> MatchupResult:
 
-        return {
-            "home_advantage": 0.0,
-            "away_advantage": 0.0,
-            "expected_dominance": None,
-            "critical_zones": [],
-            "score": 0.0,
-        }
+        return MatchupResult(notes=[])
