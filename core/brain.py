@@ -10,7 +10,6 @@ from engines.simulator.simulator_engine import SimulatorEngine
 from engines.offensive.offensive_engine import OffensiveEngine
 from engines.predictions.prediction_engine import PredictionEngine
 from engines.confidence.confidence_engine import ConfidenceEngine
-from engines.output.output_engine import OutputEngine
 
 
 class FootballBrain:
@@ -27,7 +26,6 @@ class FootballBrain:
         self.offensive = OffensiveEngine()
         self.prediction = PredictionEngine()
         self.confidence = ConfidenceEngine()
-        self.output = OutputEngine()
 
     def analyze(
         self,
@@ -74,7 +72,7 @@ class FootballBrain:
             matchup,
         )
 
-        prediction = self.prediction.predict(
+        predictions = self.prediction.predict(
             offensive["home_xg"],
             offensive["away_xg"],
             context,
@@ -90,26 +88,24 @@ class FootballBrain:
             style,
             matchup,
             offensive,
-            prediction,
-            prediction,
+            predictions,
+            predictions,
         )
 
-        return self.output.generate(
-            {
-                "match": {
-                    "league": league,
-                    "season": season,
-                    "home": home_team,
-                    "away": away_team,
-                },
-                "context": context,
-                "squad": squad,
-                "form": form,
-                "style": style,
-                "matchup": matchup,
-                "simulation": simulation,
-                "offensive": offensive,
-                "prediction": prediction,
-                "confidence": confidence,
-            }
-        )
+        return {
+            "match": {
+                "league": league,
+                "season": season,
+                "home": home_team,
+                "away": away_team,
+            },
+            "context": context,
+            "squad": squad,
+            "form": form,
+            "style": style,
+            "matchup": matchup,
+            "simulation": simulation,
+            "offensive": offensive,
+            "prediction": predictions,
+            "confidence": confidence,
+        }

@@ -1,21 +1,20 @@
 from __future__ import annotations
 
-from core.match_data import MatchData
-
-from engines.data.loaders.provider_manager import ProviderManager
-from engines.data.validators.data_validator import DataValidator
-from engines.data.formatters.data_formatter import DataFormatter
-from engines.data.cache.cache_engine import CacheEngine
+from providers.shared.provider_router import ProviderRouter
+from providers.football_data.endpoints.matches import MatchesEndpoint
+from providers.football_data.endpoints.teams import TeamsEndpoint
+from providers.football_data.endpoints.statistics import StatisticsEndpoint
 
 
 class DataEngine:
 
     def __init__(self):
 
-        self.providers = ProviderManager()
-        self.validator = DataValidator()
-        self.formatter = DataFormatter()
-        self.cache = CacheEngine()
+        self.router = ProviderRouter()
+
+        self.matches = MatchesEndpoint()
+        self.teams = TeamsEndpoint()
+        self.statistics = StatisticsEndpoint()
 
     def load_match(
         self,
@@ -24,12 +23,14 @@ class DataEngine:
         home_team: str,
         away_team: str,
         match_date: str,
-    ) -> MatchData:
+    ):
 
-        return MatchData(
-            league=league,
-            season=season,
-            home_team=home_team,
-            away_team=away_team,
-            match_date=match_date,
-        )
+        return {
+            "league": league,
+            "season": season,
+            "home_team": home_team,
+            "away_team": away_team,
+            "match_date": match_date,
+            "provider": "football-data",
+            "raw": {},
+        }

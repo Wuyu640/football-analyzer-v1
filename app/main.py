@@ -1,45 +1,35 @@
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
 
 from core.brain import FootballBrain
 
-app = FastAPI(
-    title="Football Analyzer V1",
-    version="1.0.0",
-)
+app = FastAPI()
 
 brain = FootballBrain()
 
-app.mount("/web", StaticFiles(directory="web"), name="web")
-
-
-class AnalyzeRequest(BaseModel):
-    league: str
-    season: str
-    home_team: str
-    away_team: str
-    match_date: str
-
 
 @app.get("/")
-def home():
-    return FileResponse("web/index.html")
+def root():
+    return {"status": "ok"}
 
 
 @app.get("/health")
 def health():
-    return {"status": "healthy"}
+    return {"status": "ok"}
 
 
 @app.post("/analyze")
-def analyze(request: AnalyzeRequest):
+def analyze(payload: dict):
 
-    return brain.analyze(
-        league=request.league,
-        season=request.season,
-        home_team=request.home_team,
-        away_team=request.away_team,
-        match_date=request.match_date,
+    result = brain.analyze(
+        payload["league"],
+        payload["season"],
+        payload["home_team"],
+        payload["away_team"],
+        payload["match_date"],
     )
+
+    return {
+        "predictions": result,
+        "markets": {},
+        **result,
+    }
