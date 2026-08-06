@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Analyzer</title>
+</head>
+
+<body>
+
+<h1>Football Analyzer V1</h1>
+
+<form>
+
+<input id="league" placeholder="Liga">
+
+<input id="season" placeholder="Temporada">
+
+<input id="home" placeholder="Equipo Local">
+
+<input id="away" placeholder="Equipo Visitante">
+
+<input id="date" placeholder="Fecha">
+
+<button type="button" onclick="analyze()">Analizar</button>
+
+</form>
+
+<pre id="result"></pre>
+
+<script>
+
+async function analyze(){
+
+const response=await fetch("/analyze",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+league:document.getElementById("league").value,
+
+season:document.getElementById("season").value,
+
+home_team:document.getElementById("home").value,
+
+away_team:document.getElementById("away").value,
+
+match_date:document.getElementById("date").value
+
+})
+
+});
+
+document.getElementById("result").textContent=JSON.stringify(await response.json(),null,2);
+
+}
+
+</script>
+
+</body>
+
+</html>
